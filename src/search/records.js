@@ -202,8 +202,8 @@ export function generateRecordSearchIndex(name, config, recordData, locale) {
       type: 'record',
       group: name,
       route,
-      // The rule the record's own page is titled by (`recordTitle`: `title`, `name`, the
-      // handle), so a result and the page it opens are called the same thing.
+      // The rule the record's own page is titled by (`recordTitle`), so a result and the page
+      // it opens are called the same thing.
       title: recordTitle(fields) || slug,
       content,
       // ⭐ The line the record's own page is described by (`recordDescription`: `description`,
