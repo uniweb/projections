@@ -167,6 +167,10 @@ export function generateRecordSearchIndex(name, config, recordData, locale) {
   }
   const items = recordData || []
 
+  // One entry for an address. Where two records of the query hold the value a page's URL names, the
+  // page shows one of them, so a second entry would only open the same page again. The first is listed.
+  const addressed = new Set()
+
   const entries = items.flatMap(item => {
     // ⭐ Either shape a record is served in: a brief's fields at its top, a whole record's in its
     // sections (`recordShape`). The rules below read the fields; the text is every section's.
@@ -187,7 +191,8 @@ export function generateRecordSearchIndex(name, config, recordData, locale) {
     // consumer to detect, so each consumer needed a guard of its own (measured by a host that day:
     // `mergeSearchIndexes` passed the entry through).
     const route = recordRoute(config, fields, slug)
-    if (!route) return []
+    if (!route || addressed.has(route)) return []
+    addressed.add(route)
     return [{
       // ⛔ RENAMED 2026-08-27 — `collection` is FRAMEWORK'S build concept (a named
       // set our build compiles to one file) and the live lane has no such thing:

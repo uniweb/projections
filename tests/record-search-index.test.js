@@ -103,6 +103,39 @@ describe('the link — the record’s own route wins', () => {
  * against records shaped exactly like these. A `pattern` repaired the route and could
  * not repair the id, which is built from the same handle.
  */
+describe('one entry for an address', () => {
+  // A page's URL names one record, so two records that hold the value it names are one page: a sample
+  // published with the site and kept on its backend too, or a field that repeats.
+  const courses = { route: '/courses', pattern: '/courses/:slug' }
+  const listed = (config, records) => generateRecordSearchIndex('courses', config, records, 'en').entries.map((e) => [e.route, e.title])
+
+  test('two records with one handle are listed once, the first of them', () => {
+    const records = [
+      { $uuid: 'u1', $name: 'open-water', title: 'Open Water' },
+      { $uuid: 'u2', $name: 'deep', title: 'Deep' },
+      { $uuid: 'u3', $name: 'open-water', title: 'Open Water, the other copy' },
+    ]
+    expect(listed(courses, records)).toEqual([['/courses/open-water', 'Open Water'], ['/courses/deep', 'Deep']])
+  })
+
+  test('and two that hold the same value of the field the URL names, whatever their handles', () => {
+    const records = [
+      { $uuid: 'u1', $name: 'open-water', id: 'open-water', title: 'Open Water' },
+      { $uuid: 'u2', $name: 'open-water-2', id: 'open-water', title: 'Open Water, the other copy' },
+    ]
+    expect(listed({ ...courses, field: 'id' }, records)).toEqual([['/courses/open-water', 'Open Water']])
+  })
+
+  test('CONTROL — records that share a title and not an address are all listed', () => {
+    const records = [
+      { $uuid: 'u1', $name: 'civic-1', title: '2024 Honda Civic EX' },
+      { $uuid: 'u2', $name: 'civic-2', title: '2024 Honda Civic EX' },
+    ]
+    const { entries } = generateRecordSearchIndex('inventory', { route: '/inventory', pattern: '/inventory/:slug' }, records, 'en')
+    expect(entries.map((e) => e.route)).toEqual(['/inventory/civic-1', '/inventory/civic-2'])
+  })
+})
+
 describe('a live record — its handle is `$name`', () => {
   const live = [
     { $uuid: 'u1', $name: 'alice', name: 'Alice Nguyen' },
