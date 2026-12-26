@@ -185,6 +185,11 @@ export function generateRecordSearchIndex(name, config, recordData, locale) {
     // arrived with `$name` and no `slug` got ONE id, `record:<group>:`, and — with no
     // `pattern` — one route, `{route}/`: an entry per record, all opening the list.
     const slug = recordHandle(item) || fields.id || String(fields.title || '').toLowerCase().replace(/\s+/g, '-')
+    // ⭐ What tells this entry from the others: the handle, else the record's own `$uuid`. A record
+    // answered from a public query has no `$name`, since no folder of the site's places it. ⛔ Until
+    // 2026-12-26 its id was made of its title, so two articles called *Editorial* shared one id, and
+    // every record with no `title` shared `record:<group>:`: a list keyed by id mixed them up.
+    const key = recordHandle(item) || item.$uuid || slug
     // ⭐ A record nothing can address is LEFT OUT: an index lists what a visitor can open, and a
     // result with no route links nowhere — as the string "undefined/my-post" would, ranking
     // correctly and 404ing on click. ⛔ Until 2026-10-23 its entry was kept with no `route`, for a
@@ -203,7 +208,7 @@ export function generateRecordSearchIndex(name, config, recordData, locale) {
       // "page:<route>"`, and true on both lanes. `group` names what a result UI
       // actually does with it — label or group results by the set they came from —
       // without borrowing either lane's word for that set.
-      id: `record:${name}:${slug}`,
+      id: `record:${name}:${key}`,
       type: 'record',
       group: name,
       route,

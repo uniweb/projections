@@ -157,6 +157,20 @@ describe('a live record — its handle is `$name`', () => {
     ])
   })
 
+  // What a public query answers: no folder of the site's places the record, so it has no `$name`.
+  test('a record with no `$name` keeps an id of its own, its `$uuid`, whatever its title', () => {
+    const cfg = { route: '/articles', pattern: '/articles/:uuid' }
+    const answered = [{ $uuid: 'u1', title: 'Editorial' }, { $uuid: 'u2', title: 'Editorial' }, { $uuid: 'u3', headline: 'No title' }]
+    const ids = (records) => generateRecordSearchIndex('articles', cfg, records, 'en').entries.map((e) => e.id)
+    expect(ids(answered)).toEqual(['record:articles:u1', 'record:articles:u2', 'record:articles:u3'])
+    expect(ids(answered.map(({ $uuid, ...brief }) => ({ $uuid, brief })))).toEqual(ids(answered))
+  })
+
+  test('CONTROL — a record of neither, from an address elsewhere, is still told by its `id`', () => {
+    const { entries } = generateRecordSearchIndex('posts', { route: '/posts' }, [{ id: 7, title: 'Editorial' }], 'en')
+    expect(entries[0].id).toBe('record:posts:7')
+  })
+
   test('`$name` is the placement even when the Model declares its own `slug` field', () => {
     const { entries } = generateRecordSearchIndex('members', { route: '/members' }, [{ $name: 'alice', slug: 'authored-data' }], 'en')
     expect(entries[0].id).toBe('record:members:alice')
