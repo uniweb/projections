@@ -131,6 +131,33 @@ describe('recordRoutes', () => {
     expect(recordRoutes(content)).toEqual([{ name: 'articles', route: '/blog', pattern: '/blog/:slug', path: '/data/articles.json' }])
   })
 
+  // ⛔ Until 2026-12-26 an entry was named by the key its page has the records under, so a page that gives
+  // its query a key of its own (`as`) named a query the site doesn't have: nothing found its records.
+  it('⛔ an entry is named by its query, whatever key the page has the records under', () => {
+    const queries = { people: { schema: '@/person', where: { nick: ':slug' } }, staff: { schema: '@/person' } }
+    const listing = (route, query, as) => [
+      { route, fetch: { query, as, path: `/data/${query}.json` } },
+      { route: `${route}/:slug`, parent: route, isDynamic: true },
+    ]
+    expect(recordRoutes(site(listing('/people', 'people', 'person'), { queries }))).toEqual([
+      { name: 'people', route: '/people', pattern: '/people/:slug', path: '/data/people.json', field: 'nick' },
+    ])
+    // Two queries under one key are two entries: until then the second had none.
+    const both = [...listing('/people', 'people', 'person'), ...listing('/staff', 'staff', 'person')]
+    expect(recordRoutes(site(both, { queries })).map(({ name, route }) => [name, route])).toEqual([['people', '/people'], ['staff', '/staff']])
+    // One query under two keys is one entry, at its first page, as its links are (`recordPages`).
+    const twice = [...listing('/people', 'people', 'people'), ...listing('/team', 'people', 'team')]
+    expect(recordRoutes(site(twice, { queries })).map(({ name, route }) => [name, route])).toEqual([['people', '/people']])
+  })
+
+  it('CONTROL — a fetch with no query, only an address, is named by its key', () => {
+    const page = { route: '/books/:slug', isDynamic: true, fetch: { path: '/data/shelf.json', as: 'books' } }
+    // …and takes nothing from a query that happens to have that name
+    expect(recordRoutes(site([page], { queries: { books: { where: { isbn: ':slug' } } } }))).toEqual([
+      { name: 'books', route: '/books', pattern: '/books/:slug', path: '/data/shelf.json' },
+    ])
+  })
+
   it('a root-level parametric page composes onto /', () => {
     const content = site([{ route: '/:slug', fetch: { query: 'pages', as: 'pages' } }])
     expect(recordRoutes(content)).toEqual([{ name: 'pages', route: '/', pattern: '/:slug' }])
