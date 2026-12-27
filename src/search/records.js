@@ -213,11 +213,11 @@ export function generateRecordSearchIndex(name, config, recordData, locale) {
       group: name,
       route,
       // The rule the record's own page is titled by (`recordTitle`), so a result and the page
-      // it opens are called the same thing.
+      // it opens are called the same thing. What its type says comes with it, as `$title`.
       title: recordTitle(fields) || slug,
       content,
-      // ⭐ The line the record's own page is described by (`recordDescription`: `description`,
-      // then `excerpt`, text only), so a result, the page it opens and its line in `llms.txt`
+      // ⭐ The line the record's own page is described by (`recordDescription`: what its type says,
+      // as `$description`, then `description`, then `excerpt`, text only), so a result, the page it opens and its line in `llms.txt`
       // say the same thing; else the start of what the entry matches on. One line, since it is
       // one in `llms.txt`. ⛔ Until 2026-11-06 it was always the latter: every string field run
       // together, an icon's name and a colour's hex included.
