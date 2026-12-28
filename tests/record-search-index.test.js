@@ -326,11 +326,14 @@ describe('no schema claims — a collection that is not a blog', () => {
       { $name: 'b', title: 'B', description: { type: 'doc', content: [] }, excerpt: 'What B is.' },
       { $name: 'c', title: 'C', description: 'd'.repeat(300) },
       { $name: 'd', title: 'D', tagline: 'No description' },
+      { $name: 'e', title: 'E', icon: 'lu-house', summary: 'What E is.' },
     ], 'en').entries
     const excerpt = (name) => entries.find((e) => e.id === `record:things:${name}`).excerpt
     expect(excerpt('a')).toBe('What A is.')
     expect(excerpt('b')).toBe('What B is.')
     expect(excerpt('c')).toBe('d'.repeat(160) + '…')
+    // ⛔ Until 2026-12-28 it was the record's strings run together, its title and its icon's name first.
+    expect(excerpt('e')).toBe('What E is.')
     // CONTROL: with none, the start of what the entry matches on, as before.
     expect(excerpt('d')).toBe('D No description')
     // and the description is still searched

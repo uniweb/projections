@@ -27,7 +27,8 @@ describe('renderSiteIndex lists record pages', () => {
 
   test('each record entry, after the site pages, titled and described by the entry', () => {
     const index = renderSiteIndex(content, { records })
-    expect(index).toContain('## Blog\n\n- [Hello](/blog/hello.md): Hello The first post.\n- [Second](/blog/second.md): Second Another one.')
+    // ⛔ Until 2026-12-28 a `summary` was no line of its own: `Hello The first post.`, its title run into it.
+    expect(index).toContain('## Blog\n\n- [Hello](/blog/hello.md): The first post.\n- [Second](/blog/second.md): Another one.')
     // CONTROL: without them, the parametric page lists nothing of its own.
     expect(renderSiteIndex(content)).not.toContain('/blog/')
   })
