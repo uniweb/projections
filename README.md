@@ -25,7 +25,7 @@ npm install @uniweb/projections
 | `llms.txt` | agents — discovery | the page graph + each page's first paragraph |
 | `/{route}.md` | agents — retrieval | `section.content` via `@uniweb/content-writer` |
 | search index | site search | the same page graph |
-| `sitemap.xml` | crawlers — every page, in every language | the page graph, each language's content and its record pages |
+| `sitemap.xml` | crawlers — every page, in every language | the page graph, each language's content, and the URLs its records give parametric pages |
 | `robots.txt` | crawlers — the site's rules | `seo.robots` and the site's address |
 
 ### The index
@@ -88,10 +88,10 @@ const entries = languages.flatMap(({ locale, content, records }) =>
 const sitemap = renderSitemap(entries) // null when there is nothing to list
 ```
 
-`records` are the record pages served in that language, since a parametric
-page (`/books/:slug`) is one template in the content. Pass the record entries
+`records` are the records served in that language, since a parametric page
+(`/books/:slug`) is one page in the content, with a URL for each. Pass the record entries
 of a search index (`generateRecordSearchIndex(...).entries`), and each is listed
-after the site's own pages by its template's rules.
+after the site's own pages by its page's rules.
 
 A page is listed where its URL answers with it. A redirect, a page with no
 content of its own (it sends visitors to its first page), a rewrite, a draft
@@ -166,9 +166,9 @@ content states (`config.url`) — and root-relative under `basePath` when it is
 unknown: a root-relative link still resolves for an agent that arrived via the
 index.
 
-**Record pages.** A parametric page (`/blog/:slug`) is never listed itself. Pass the record
-entries of a search index as `records` and each record's page is listed in its place. A
-record's page projects as `renderPageMarkdown(parametricPage, { record })`: the page's markdown,
+**Parametric pages.** A parametric page (`/blog/:slug`) is never listed itself. Pass the record
+entries of a search index as `records`, and the URL of each is listed in its place. One of
+those URLs projects as `renderPageMarkdown(parametricPage, { record })`: the page's markdown,
 then the record's fields as JSON, then each rich-text field as markdown, found through its sections
 (`body.content`) but not in a list. A rich-text field markdown cannot carry whole stays in the JSON.
 
