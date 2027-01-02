@@ -124,7 +124,9 @@ agents:
   exclude: [/internal] # additional route exclusions
 ```
 
-`agents: false` turns the whole capability off in one word.
+`agents: false` turns the whole capability off in one word, and a site kept out of search engines
+whole (`seo: { noindex: true }`) has none of it either. `renderSiteIndex` answers null for both, and a
+host answers that with a 404.
 
 Pages are excluded when they set `seo.noindex` or `hidden`, when a route
 segment starts with `_`, when the route is a dynamic template (`/blog/:slug`),

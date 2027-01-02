@@ -158,6 +158,35 @@ describe('renderSiteIndex — exclusions', () => {
   })
 })
 
+describe('renderSiteIndex — a site that has none', () => {
+  const pages = [page('/one', { sections: [section('One.')] }), page('/internal/two', { sections: [section('Two.')] })]
+
+  // ⛔ A host calls this with the content alone, so what turns the index off is read here. Until
+  // 2027-01-01 it was read by a static build only: a hosted site that said `agents: false` still had
+  // an `llms.txt`, whose every link answered 404.
+  test.each([
+    ['agents: false', { agents: false }],
+    ['agents: { index: false }', { agents: { index: false } }],
+    ['seo: { noindex: true }, for the whole site', { seo: { noindex: true } }],
+    ['the same, beside an agents block', { seo: { noindex: true }, agents: { exclude: ['/internal'] } }],
+  ])('%s is null, for a host to answer 404', (_, config) => {
+    expect(renderSiteIndex(site(pages, config))).toBeNull()
+  })
+
+  test('a branch has none where the site turns those off, and the site keeps its own', () => {
+    const content = site([container('/docs', { title: 'Docs' }), page('/docs/a', { sections: [section('A.')] })], { agents: { branchIndexes: false } })
+    expect(renderSiteIndex(content, { branch: '/docs' })).toBeNull()
+    expect(renderSiteIndex(content)).toContain('/docs/a.md')
+  })
+
+  test('⭐ the site’s own `agents.exclude` is kept to with the content alone, beside any the caller adds', () => {
+    const content = site(pages, { agents: { exclude: ['/internal'] } })
+    expect(renderSiteIndex(content)).toContain('/one.md')
+    expect(renderSiteIndex(content)).not.toContain('/internal')
+    expect(renderSiteIndex(content, { exclude: ['/one'] })).not.toMatch(/\.md/)
+  })
+})
+
 describe('renderSiteIndex — link targets', () => {
   const pages = [page('/docs/collections', { title: 'Collections' })]
 

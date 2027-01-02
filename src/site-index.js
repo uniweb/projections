@@ -19,6 +19,7 @@
 
 import { localeUrl, localeUrlOnAddress, routeIndex } from '@uniweb/core/resolve-route'
 import { siteAddress } from '@uniweb/core/site-address'
+import { normalizeExclude, resolveAgentsConfig } from './config.js'
 import { groupPagesForIndex, normalizeBasePath } from './pages.js'
 import { markdownPathOf } from './markdown-request.js'
 import { resolvePageDescription } from './description.js'
@@ -27,7 +28,15 @@ import { resolvePageDescription } from './description.js'
 const ROOT_GROUP_TITLE = 'Pages'
 
 /**
- * Render the agent index for one locale of a site.
+ * Render the agent index for one locale of a site, or null when the site has none, which a host
+ * answers with a 404, as it does for a null `robots.txt`.
+ *
+ * ⭐ THE SITE'S OWN SETTINGS ARE READ HERE, so the content alone is enough, and a host needs no rule of
+ * its own: `agents:` turns the index or its branches' off and excludes branches, and a site kept out of
+ * search engines whole (`seo.noindex`) has none, as each of its pages has none when it says so itself
+ * (`resolveAgentsConfig`). ⛔ Until 2027-01-01 only the static build read them. A hosted site that said
+ * `agents: false` still had an index, whose every link answered 404, and one that excluded a branch
+ * had it listed.
  *
  * @param {Object} siteContent - Parsed site-content.json (one locale)
  * @param {Object} [options]
@@ -40,7 +49,7 @@ const ROOT_GROUP_TITLE = 'Pages'
  *   else the site's default. A host holding each language's content apart passes it. ⛔ There is no
  *   `defaultLocale` option since 2026-10-27: the content states its languages, as the sitemap reads
  *   them.
- * @param {string[]} [options.exclude] - Additional excluded route prefixes
+ * @param {string[]} [options.exclude] - Excluded route prefixes, beside the site's own (`agents.exclude`)
  * @param {string} [options.title] - Override the site title
  * @param {string} [options.description] - Override the site summary
  * @param {string} [options.rootGroupTitle] - Heading for ungrouped pages
@@ -55,7 +64,7 @@ const ROOT_GROUP_TITLE = 'Pages'
  *   makes of them. Each is listed as a page of the site after the site's own, titled
  *   by its `title` and described by its `excerpt`, under the same exclusions. Content
  *   holds the parametric page alone, which is never listed.
- * @returns {string} The index document
+ * @returns {string|null} The index document, or null: the site has none
  */
 export function renderSiteIndex(siteContent, options = {}) {
   if (options.baseUrl !== undefined) {
@@ -63,6 +72,8 @@ export function renderSiteIndex(siteContent, options = {}) {
   }
   const config = siteContent?.config || {}
   const { branch = null } = options
+  const agents = resolveAgentsConfig(config)
+  if (!agents.index || (branch && !agents.branchIndexes)) return null
 
   // A branch index is titled by its container, not by the site.
   const branchPage = branch
@@ -76,7 +87,6 @@ export function renderSiteIndex(siteContent, options = {}) {
     address = config.url || null,
     basePath = config.base || '',
     locale,
-    exclude = [],
     title = branchPage?.title || branchPage?.label || config.title || config.name || 'Site',
     description = branchPage?.description || (branch ? '' : config.description || ''),
     rootGroupTitle = ROOT_GROUP_TITLE,
@@ -101,6 +111,7 @@ export function renderSiteIndex(siteContent, options = {}) {
     lines.push('', ...blockquote(description))
   }
 
+  const exclude = [...agents.exclude, ...normalizeExclude(options.exclude)]
   const groups = groupPagesForIndex(withRecordPages(siteContent?.pages, options.records), { exclude, branch })
 
   for (const group of groups) {

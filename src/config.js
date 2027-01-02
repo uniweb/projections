@@ -61,6 +61,10 @@ export const AGENTS_KEYS = Object.freeze([
  * 2026-09-08]. Projections being free is still true and still a reason; the
  * list it was contrasted against is inert.
  *
+ * ⭐ A site kept out of search engines whole (`seo.noindex`) has no index and no page markdown, whatever
+ * its `agents:` block says: each of its pages is one that says so, and such a page has neither. Its
+ * own search and its own assistant aren't those, and go on.
+ *
  * `expectedOrigins` is the origins the block declares, as a browser's `Origin` header spells
  * them (`expectedOriginsOf`). It is null when nothing is declared, which means no check.
  *
@@ -69,22 +73,18 @@ export const AGENTS_KEYS = Object.freeze([
  *   branchMinPages: number, expectedOrigins: string[]|null}}
  */
 export function resolveAgentsConfig(siteConfig = {}) {
-  const agents = siteConfig?.agents
-
   // `agents: false` turns the whole capability off in one word.
-  if (agents === false) {
-    return { index: false, markdown: false, exclude: [], branchIndexes: false, branchMinPages: DEFAULT_BRANCH_MIN_PAGES, expectedOrigins: null }
-  }
-  if (!agents || typeof agents !== 'object') return { ...DEFAULTS, expectedOrigins: null }
+  const open = siteConfig?.agents !== false && !siteConfig?.seo?.noindex
+  const agents = siteConfig?.agents && typeof siteConfig.agents === 'object' ? siteConfig.agents : {}
 
   return {
     expectedOrigins: expectedOriginsOf(agents.expectedOrigins),
-    index: agents.index !== false,
-    markdown: agents.markdown !== false,
+    index: open && agents.index !== false,
+    markdown: open && agents.markdown !== false,
     exclude: normalizeExclude(agents.exclude),
     // On by default, but gated on size — so a small site gets none and a large
     // one gets them without anyone opting in. An explicit list pins the set.
-    branchIndexes: agents.branchIndexes !== false,
+    branchIndexes: open && agents.branchIndexes !== false,
     branchMinPages: Number.isInteger(agents.branchMinPages)
       ? agents.branchMinPages
       : DEFAULT_BRANCH_MIN_PAGES,

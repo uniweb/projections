@@ -23,6 +23,8 @@ describe('resolveAgentsConfig reads expectedOrigins', () => {
     expect(resolveAgentsConfig({}).expectedOrigins).toBeNull()
     expect(resolveAgentsConfig({ agents: { index: false } }).expectedOrigins).toBeNull()
     expect(resolveAgentsConfig({ agents: false }).expectedOrigins).toBeNull()
+    // A site kept out of search engines may still have an assistant of its own.
+    expect(resolveAgentsConfig({ seo: { noindex: true }, agents: { expectedOrigins: ['https://app.example.com'] } })).toMatchObject({ index: false, markdown: false, expectedOrigins: ['https://app.example.com'] })
     expect(declared([])).toEqual([])
     expect(declared(['not a url'])).toEqual([])
   })
